@@ -93,12 +93,8 @@
         <h2>Unlock your full Apply Kit</h2>
         <p class="tiny">Tailored CV (ATS) · Cover letter · 10 interview Q&A · LinkedIn headline — all downloadable.</p>
         <div class="price">$19<small> one-time</small></div>
-        <a class="btn p" id="buyBtn" href="#" target="_blank" style="justify-content:center">Get full kit — $19</a>
-        <div class="unlockrow">
-          <input id="license" placeholder="Paste your license key after purchase">
-          <button class="btn ghost" onclick="unlock()">Unlock</button>
-        </div>
-        <p class="tiny" style="margin-top:10px">You'll get the key by email instantly after payment.</p>
+        <button class="btn p" id="buyBtn" onclick="buy()" style="justify-content:center">Get full kit — $19</button>
+        <p class="tiny" style="margin-top:10px">🔒 Secure checkout via Stripe · you'll return here automatically to unlock.</p>
       </div>
 
       <div id="full" style="display:none"></div>
@@ -123,10 +119,9 @@
 
 <script>
   // ====== CONFIG (fill on deploy) ======
-  const LEMONSQUEEZY_URL = "https://YOURSTORE.lemonsqueezy.com/buy/XXXX"; // checkout link
-  const API = "/api/generate"; // Vercel serverless
+  const API = "/api/generate";
+  const CHECKOUT = "/api/checkout";
   document.getElementById('yr').textContent=new Date().getFullYear();
-  document.getElementById('buyBtn').href=LEMONSQUEEZY_URL;
   const $=id=>document.getElementById(id);
   function err(m){$('err').textContent=m||'';}
   async function preview(){
@@ -144,26 +139,34 @@
       $('out').scrollIntoView({behavior:'smooth',block:'start'});
     }catch(e){err(e.message);}finally{b.disabled=false;b.innerHTML='⚡ Generate free preview';}
   }
-  async function unlock(){
-    const license=$('license').value.trim(), job=$('job').value.trim(), cv=$('cv').value.trim();
-    err('');
-    if(!license){err('Paste your license key (from the purchase email).');return;}
-    try{
-      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'full',job,cv,license})});
-      const d=await r.json();
-      if(!r.ok) throw new Error(d.error||'Invalid license');
-      $('paywall').style.display='none';
-      const f=$('full'); f.style.display='block';
-      f.innerHTML=[
-        sec('🎯 Tailored CV (ATS-optimized)',d.cv),
-        sec('✉️ Cover letter',d.cover),
-        sec('🎤 Interview Q&A',d.interview),
-        sec('🔗 LinkedIn headline & summary',d.linkedin)
-      ].join('')+'<div style="text-align:center;margin-top:12px"><button class="btn p" onclick="dl()">⬇ Download everything (.txt)</button></div>';
-      window._kit=d;
-      f.scrollIntoView({behavior:'smooth'});
-    }catch(e){err(e.message);}
+  function buy(){
+    localStorage.setItem('applykit_inputs',JSON.stringify({job:$('job').value,cv:$('cv').value}));
+    const b=$('buyBtn'); b.disabled=true; b.innerHTML='<span class="spin"></span> Redirecting…';
+    fetch(CHECKOUT,{method:'POST'}).then(r=>r.json()).then(d=>{
+      if(d.url){location.href=d.url;}
+      else{err(d.error||'Checkout error');b.disabled=false;b.textContent='Get full kit — $19';}
+    }).catch(()=>{err('Checkout error');b.disabled=false;b.textContent='Get full kit — $19';});
   }
+  function renderFull(d){
+    document.querySelectorAll('#out > .resultcard').forEach(e=>e.style.display='none');
+    $('paywall').style.display='none';
+    const f=$('full'); f.style.display='block';
+    f.innerHTML=[sec('🎯 Tailored CV (ATS-optimized)',d.cv),sec('✉️ Cover letter',d.cover),sec('🎤 Interview Q&A',d.interview),sec('🔗 LinkedIn headline & summary',d.linkedin)].join('')+'<div style="text-align:center;margin-top:12px"><button class="btn p" onclick="dl()">⬇ Download everything (.txt)</button></div>';
+    window._kit=d; f.scrollIntoView({behavior:'smooth'});
+  }
+  async function fullWithSession(sid){
+    let job=$('job').value.trim(), cv=$('cv').value.trim();
+    if(job.length<40||cv.length<40){ try{const s=JSON.parse(localStorage.getItem('applykit_inputs')||'{}'); job=s.job||job; cv=s.cv||cv; $('job').value=job; $('cv').value=cv;}catch(_){ } }
+    $('out').style.display='block';
+    const f=$('full'); f.style.display='block'; f.innerHTML='<div class="resultcard"><div class="body"><span class="spin"></span> Unlocking your full kit…</div></div>';
+    try{
+      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'full',job,cv,session_id:sid})});
+      const d=await r.json(); if(!r.ok) throw new Error(d.error||'Could not unlock');
+      renderFull(d);
+    }catch(e){ f.innerHTML=''; err(e.message); }
+  }
+  // auto-unlock after Stripe redirect
+  (function(){ const sid=new URLSearchParams(location.search).get('session_id'); if(sid){ fullWithSession(sid); } })();
   function sec(t,b){return '<div class="resultcard"><h3>'+t+'</h3><div class="body">'+(b||'').replace(/</g,'&lt;')+'</div></div>';}
   function dl(){const k=window._kit;const txt=`=== TAILORED CV ===\n${k.cv}\n\n=== COVER LETTER ===\n${k.cover}\n\n=== INTERVIEW Q&A ===\n${k.interview}\n\n=== LINKEDIN ===\n${k.linkedin}`;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='ApplyKit.txt';a.click();}

@@ -1,5 +1,5 @@
 // ApplyKit — serverless generator (Vercel Node function)
-// ENV needed: ANTHROPIC_API_KEY  ·  LEMONSQUEEZY_API_KEY (for full unlock license check)
+// ENV needed: ANTHROPIC_API_KEY  ·  STRIPE_SECRET_KEY (verifies paid checkout for full unlock)
 const MODEL_PREVIEW = 'claude-haiku-4-5-20251001';
 const MODEL_FULL = 'claude-sonnet-4-6';
 
@@ -11,10 +11,7 @@ async function claude(model, system, user, maxTokens) {
       'x-api-key': process.env.ANTHROPIC_API_KEY,
       'anthropic-version': '2023-06-01',
     },
-    body: JSON.stringify({
-      model, max_tokens: maxTokens, system,
-      messages: [{ role: 'user', content: user }],
-    }),
+    body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }] }),
   });
   const d = await r.json();
   if (!r.ok) throw new Error(d?.error?.message || 'AI error');
@@ -28,16 +25,15 @@ function parseJSON(t) {
   throw new Error('Could not parse AI output');
 }
 
-async function licenseValid(key) {
-  if (!key) return false;
+// verify the Stripe Checkout Session is actually paid
+async function stripePaid(sessionId) {
+  if (!sessionId) return false;
   try {
-    const r = await fetch('https://api.lemonsqueezy.com/v1/licenses/validate', {
-      method: 'POST',
-      headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ license_key: key }),
+    const r = await fetch('https://api.stripe.com/v1/checkout/sessions/' + encodeURIComponent(sessionId), {
+      headers: { Authorization: 'Bearer ' + process.env.STRIPE_SECRET_KEY },
     });
     const d = await r.json();
-    return d.valid === true && (d.license_key?.status === 'active' || d.license_key?.status === 'inactive');
+    return r.ok && d.payment_status === 'paid';
   } catch (_) { return false; }
 }
 
@@ -45,7 +41,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-    const { mode, job = '', cv = '', license = '' } = body;
+    const { mode, job = '', cv = '', session_id = '' } = body;
     if (job.length < 40 || cv.length < 40) return res.status(400).json({ error: 'Please provide both the job posting and your CV.' });
     const ctx = `JOB POSTING:\n${job.slice(0, 6000)}\n\nCANDIDATE CV:\n${cv.slice(0, 6000)}`;
 
@@ -59,7 +55,7 @@ module.exports = async (req, res) => {
     }
 
     if (mode === 'full') {
-      if (!(await licenseValid(license))) return res.status(402).json({ error: 'Invalid or unrecognized license key. Check your purchase email.' });
+      if (!(await stripePaid(session_id))) return res.status(402).json({ error: 'Payment not verified. Please complete checkout.' });
       const out = await claude(MODEL_FULL,
         'You are an elite career coach and professional résumé writer. Output ONLY valid JSON, no markdown fences.',
         `${ctx}\n\nReturn JSON with these keys (plain text values, well formatted with line breaks):
