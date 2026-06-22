@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ApplyKit — Tailor your CV to any job in 15 seconds</title>
+<meta name="description" content="Paste a job posting + your CV. Get an ATS-optimized tailored CV, cover letter, and interview prep — in seconds. $19, one-time." />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--brand:#6d5cff;--brand2:#00c2a8;--ink:#0b0d14;--bg:#0a0c12;--mut:#9aa3b8;--line:rgba(255,255,255,.1);--card:rgba(255,255,255,.04);--ok:#34d399}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',sans-serif;background:radial-gradient(120% 80% at 80% -10%,#1a1840,#0a0c12 60%);color:#eef1f8;line-height:1.55;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.logo{font-family:'Sora';letter-spacing:-.02em}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+  a{color:inherit;text-decoration:none}
+  .grad{background:linear-gradient(100deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  header{position:sticky;top:0;z-index:30;backdrop-filter:blur(12px);background:rgba(10,12,18,.7);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .logo{font-weight:800;font-size:20px}
+  .btn{border:0;border-radius:12px;padding:13px 20px;font-weight:700;font-family:'Sora';font-size:15px;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+  .btn.p{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 10px 30px -10px var(--brand)}
+  .btn.p:hover{transform:translateY(-2px)}
+  .btn.ghost{background:rgba(255,255,255,.07);color:#fff;border:1px solid var(--line)}
+  .hero{text-align:center;padding:64px 0 30px}
+  .pill{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:600;margin-bottom:22px}
+  .pill .d{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  h1{font-size:clamp(34px,6vw,60px);font-weight:800;line-height:1.04;margin-bottom:16px}
+  .sub{font-size:clamp(16px,2.3vw,20px);color:var(--mut);max-width:60ch;margin:0 auto 16px}
+  .tiny{font-size:13px;color:var(--mut)}
+  /* tool */
+  .tool{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;margin:30px 0;box-shadow:0 30px 80px -40px #000}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  label{font-family:'Sora';font-weight:600;font-size:13px;display:block;margin-bottom:7px}
+  textarea,input{width:100%;background:#0c0f18;border:1px solid var(--line);border-radius:13px;padding:13px 15px;color:#eef1f8;font-family:inherit;font-size:14px;resize:vertical}
+  textarea:focus,input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(109,92,255,.18)}
+  textarea{min-height:150px}
+  .run{width:100%;justify-content:center;margin-top:16px;font-size:16px;padding:16px}
+  .out{margin-top:20px;display:none}
+  .resultcard{background:#0c0f18;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+  .resultcard h3{font-size:16px;margin-bottom:10px;color:#fff}
+  .resultcard .body{font-size:14px;color:#d7dcea;white-space:pre-wrap}
+  .lock{position:relative}
+  .lock .blur{filter:blur(6px);user-select:none;pointer-events:none;max-height:120px;overflow:hidden}
+  .paywall{background:linear-gradient(135deg,rgba(109,92,255,.16),rgba(0,194,168,.12));border:1px solid var(--line);border-radius:20px;padding:26px;text-align:center;margin-top:18px}
+  .paywall h2{font-size:24px;margin-bottom:6px}
+  .paywall .price{font-family:'Sora';font-weight:800;font-size:40px;margin:8px 0}
+  .paywall .price small{font-size:15px;color:var(--mut);font-weight:600}
+  .unlockrow{display:flex;gap:10px;max-width:460px;margin:14px auto 0;flex-wrap:wrap}
+  .unlockrow input{flex:1;min-width:200px}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:30px 0}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .step .n{font-family:'Sora';font-weight:800;font-size:13px;color:var(--brand);margin-bottom:8px}
+  .feat{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
+  .fc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .fc .e{font-size:24px;display:block;margin-bottom:8px}.fc h3{font-size:14.5px;margin-bottom:4px}.fc p{font-size:12.5px;color:var(--mut)}
+  footer{padding:40px 0 60px;text-align:center;color:var(--mut);font-size:13px;border-top:1px solid var(--line);margin-top:40px}
+  .err{color:#ff8585;font-size:13px;margin-top:10px}
+  @media(max-width:760px){.grid2,.steps,.feat{grid-template-columns:1fr}.feat{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="logo">Apply<span class="grad">Kit</span></div>
+  <a class="btn ghost" href="#tool">Try free →</a>
+</div></header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="pill"><span class="d"></span> Used by job seekers worldwide</div>
+    <h1>Tailor your CV to <span class="grad">any job</span><br>in 15 seconds</h1>
+    <p class="sub">Paste the job posting + your CV. Get an ATS-optimized tailored résumé, a matching cover letter, and interview prep — instantly.</p>
+    <p class="tiny">⭐ One-time $19 · no subscription · instant download</p>
+  </section>
+
+  <!-- TOOL -->
+  <section class="tool" id="tool">
+    <div class="grid2">
+      <div><label>📋 Paste the job posting</label><textarea id="job" placeholder="Paste the full job description here..."></textarea></div>
+      <div><label>📄 Paste your current CV / résumé</label><textarea id="cv" placeholder="Paste your CV here (or a rough summary of your experience)..."></textarea></div>
+    </div>
+    <button class="btn p run" id="goBtn" onclick="preview()">⚡ Generate free preview</button>
+    <div class="err" id="err"></div>
+
+    <div class="out" id="out">
+      <div class="resultcard"><h3>🎯 Your fit summary</h3><div class="body" id="r_summary"></div></div>
+      <div class="resultcard"><h3>❓ Sample interview question</h3><div class="body" id="r_q"></div></div>
+
+      <div class="paywall" id="paywall">
+        <h2>Unlock your full Apply Kit</h2>
+        <p class="tiny">Tailored CV (ATS) · Cover letter · 10 interview Q&A · LinkedIn headline — all downloadable.</p>
+        <div class="price">$19<small> one-time</small></div>
+        <a class="btn p" id="buyBtn" href="#" target="_blank" style="justify-content:center">Get full kit — $19</a>
+        <div class="unlockrow">
+          <input id="license" placeholder="Paste your license key after purchase">
+          <button class="btn ghost" onclick="unlock()">Unlock</button>
+        </div>
+        <p class="tiny" style="margin-top:10px">You'll get the key by email instantly after payment.</p>
+      </div>
+
+      <div id="full" style="display:none"></div>
+    </div>
+  </section>
+
+  <section class="steps">
+    <div class="step"><div class="n">STEP 1</div><h3>Paste</h3><p>The job posting + your current CV.</p></div>
+    <div class="step"><div class="n">STEP 2</div><h3>Generate</h3><p>AI rewrites your CV to match the role, with the right keywords.</p></div>
+    <div class="step"><div class="n">STEP 3</div><h3>Apply & win</h3><p>Download your kit and apply with confidence.</p></div>
+  </section>
+
+  <section class="feat">
+    <div class="fc"><span class="e">✅</span><h3>ATS-optimized</h3><p>Beats the résumé robots with the job's keywords.</p></div>
+    <div class="fc"><span class="e">✉️</span><h3>Cover letter</h3><p>Personalized to the company & role.</p></div>
+    <div class="fc"><span class="e">🎤</span><h3>Interview prep</h3><p>10 likely questions + strong answers.</p></div>
+    <div class="fc"><span class="e">⚡</span><h3>Instant</h3><p>Seconds, not hours. One-time $19.</p></div>
+  </section>
+</div>
+
+<footer>ApplyKit · Tailor your application to any job · <span id="yr"></span></footer>
+
+<script>
+  // ====== CONFIG (fill on deploy) ======
+  const LEMONSQUEEZY_URL = "https://YOURSTORE.lemonsqueezy.com/buy/XXXX"; // checkout link
+  const API = "/api/generate"; // Vercel serverless
+  document.getElementById('yr').textContent=new Date().getFullYear();
+  document.getElementById('buyBtn').href=LEMONSQUEEZY_URL;
+  const $=id=>document.getElementById(id);
+  function err(m){$('err').textContent=m||'';}
+  async function preview(){
+    const job=$('job').value.trim(), cv=$('cv').value.trim();
+    err('');
+    if(job.length<60||cv.length<60){err('Please paste both the job posting and your CV (a bit more detail helps).');return;}
+    const b=$('goBtn'); b.disabled=true; b.innerHTML='<span class="spin"></span> Generating…';
+    try{
+      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'preview',job,cv})});
+      const d=await r.json();
+      if(!r.ok) throw new Error(d.error||'Something went wrong');
+      $('r_summary').textContent=d.summary||'';
+      $('r_q').textContent=d.question||'';
+      $('out').style.display='block';
+      $('out').scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(e){err(e.message);}finally{b.disabled=false;b.innerHTML='⚡ Generate free preview';}
+  }
+  async function unlock(){
+    const license=$('license').value.trim(), job=$('job').value.trim(), cv=$('cv').value.trim();
+    err('');
+    if(!license){err('Paste your license key (from the purchase email).');return;}
+    try{
+      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'full',job,cv,license})});
+      const d=await r.json();
+      if(!r.ok) throw new Error(d.error||'Invalid license');
+      $('paywall').style.display='none';
+      const f=$('full'); f.style.display='block';
+      f.innerHTML=[
+        sec('🎯 Tailored CV (ATS-optimized)',d.cv),
+        sec('✉️ Cover letter',d.cover),
+        sec('🎤 Interview Q&A',d.interview),
+        sec('🔗 LinkedIn headline & summary',d.linkedin)
+      ].join('')+'<div style="text-align:center;margin-top:12px"><button class="btn p" onclick="dl()">⬇ Download everything (.txt)</button></div>';
+      window._kit=d;
+      f.scrollIntoView({behavior:'smooth'});
+    }catch(e){err(e.message);}
+  }
+  function sec(t,b){return '<div class="resultcard"><h3>'+t+'</h3><div class="body">'+(b||'').replace(/</g,'&lt;')+'</div></div>';}
+  function dl(){const k=window._kit;const txt=`=== TAILORED CV ===\n${k.cv}\n\n=== COVER LETTER ===\n${k.cover}\n\n=== INTERVIEW Q&A ===\n${k.interview}\n\n=== LINKEDIN ===\n${k.linkedin}`;
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='ApplyKit.txt';a.click();}
+</script>
+</body>
+</html>

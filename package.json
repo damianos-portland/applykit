@@ -1,0 +1,7 @@
+{
+  "name": "applykit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ApplyKit — AI job application kit ($19). Tailored CV + cover letter + interview prep.",
+  "engines": { "node": ">=18" }
+}
